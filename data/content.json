@@ -6,7 +6,7 @@
     "tag": "Indie Dance oscuro. Groove pesado. Drops bien marcados.",
     "lead": "DJ de General Roca, con base en el Alto Valle.",
     "btn1": "Escuchar",
-    "btn2": "Contratar",
+    "btn2": "Booking",
     "photo": { "src": "assets/hero.jpg", "alt": "Retrato de Franco Sánchez", "pos": 0 }
   },
   "bio": {
@@ -25,24 +25,26 @@
       { "k": "Base", "v": "General Roca, Alto Valle" },
       { "k": "Presentaciones", "v": "Clubes del Alto Valle y Buenos Aires Capital" }
     ],
-    "productorasTitle": "Productoras con las que trabajó",
+    "productorasTitle": "Productoras",
     "productoras": ["Black Beat", "Natural Swing", "B2B Sessions", "One More"],
-    "lineupTitle": "Compartió cabina con",
-    "lineup": ["Martin Angrissano", "Caitto", "Gueva", "Mayro", "Nicolás Van Orton"]
+    "lineupTitle": "Cabinas",
+    "lineup": ["Martin Angrissano", "Caitto", "Gueva", "Mayro", "Nicolás Van Orton"],
+    "plazas": ["Alto Valle", "General Roca", "Buenos Aires"]
   },
   "soundcloud": {
     "kicker": "Audio",
-    "title": "SoundCloud",
-    "sub": "Sets y producciones de Franco, directo desde su perfil.",
+    "title": "Audio",
+    "sub": "Sets y producciones de Franco.",
     "url": "https://soundcloud.com/franco-sanchez-24",
     "cardTitle": "Franco Sánchez en SoundCloud",
-    "cardText": "Escuchá todos sus sets y temas.",
-    "btn": "Abrir perfil"
+    "cardText": "Todos sus sets y temas.",
+    "btn": "Abrir perfil",
+    "items": []
   },
   "videos": {
     "kicker": "Live",
-    "title": "Videos",
-    "sub": "Franco en cabina. Tocá el video para reproducirlo.",
+    "title": "Live",
+    "sub": "Franco en cabina.",
     "items": [
       { "type": "youtube", "id": "_tayvW2OtJo", "short": true },
       { "type": "youtube", "id": "ulpDMl9_QSM", "short": true }
@@ -50,8 +52,8 @@
   },
   "canales": {
     "kicker": "Canales",
-    "title": "Producciones en otros canales",
-    "sub": "Sus sets y producciones, subidos por las productoras con las que trabajó.",
+    "title": "Canales",
+    "sub": "Sets y producciones subidos por las productoras.",
     "cardText": "Sets y producciones de Franco en su canal.",
     "items": [
       { "nombre": "Natural Swing", "link": "" },
@@ -62,20 +64,22 @@
   },
   "fotos": {
     "kicker": "Press",
-    "title": "Fotos",
-    "sub": "En cabina. Tocá una foto para verla en grande.",
+    "title": "Press",
+    "sub": "Bio, fotos en alta y datos para prensa.",
+    "bioCorta": "Franco Sánchez es DJ de General Roca, Alto Valle. Su sonido va del Indie Dance oscuro al Progressive House y el Melodic Techno, con groove pesado y drops marcados. Tocó en clubes del Alto Valle y Buenos Aires, y compartió cabina con Martin Angrissano, Caitto y Gueva.",
     "items": [
       { "src": "assets/g-pantallas.jpg", "alt": "Franco Sánchez en cabina con su nombre en las pantallas", "pos": 50 },
-      { "src": "assets/g-verde.jpg", "alt": "Franco Sánchez mezclando con luz verde", "pos": 50 },
+      { "src": "assets/g-verde.jpg", "alt": "Franco Sánchez mezclando con luz verde", "pos": 0 },
       { "src": "assets/g-azul.jpg", "alt": "Franco Sánchez en cabina con luces azules", "pos": 50 },
       { "src": "assets/g-exterior.jpg", "alt": "Franco Sánchez mezclando al aire libre de noche", "pos": 42 }
     ]
   },
   "contacto": {
     "kicker": "Booking",
-    "title": "Contacto",
+    "title": "Booking",
     "sub": "Fechas, colaboraciones y prensa.",
     "email": "fsanchezbooking@gmail.com",
+    "whatsapp": "",
     "btnMail": "Escribir por mail",
     "instagram": "https://www.instagram.com/frsanchez_/",
     "instagramLabel": "Instagram @frsanchez_",

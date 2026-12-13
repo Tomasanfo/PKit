@@ -1,170 +1,51 @@
-/* Motor compartido (sitio público y /admin): dibuja todo desde data/content.json.
-   Lee window.BASE_PATH ('./' en la raíz, '../' en /admin). */
+/* Motor compartido (sitio público y /admin). Lee window.BASE_PATH ('./' en la raíz, '../' en /admin). */
 (function () {
   const B = window.BASE_PATH || './';
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const get = (o, p) => (p ? p.split('.').reduce((a, k) => a?.[k], o) : o);
   const set = (o, p, v) => { const k = p.split('.'), l = k.pop(); get(o, k.join('.'))[l] = v; };
   const safe = (u) => (/^(https?:|mailto:|#)/.test(u || '') ? u : '#');
-  /* Copia de respaldo: se usa solo si falla el fetch de data/content.json (mantenela igual al JSON) */
+  const isO = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const mrg = (a, b) => (isO(a) && isO(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, mrg(a[k], b[k])])) : b === undefined ? a : b);
+
+  /* Respaldo si falla el fetch de data/content.json. Mantener igual al JSON. */
   const DEFAULT_CONTENT = {
-    "meta": {
-      "title": "Franco Sánchez | DJ Indie Dance | Press Kit"
-    },
-    "hero": {
-      "name1": "Franco",
-      "name2": "Sánchez",
-      "tag": "Indie Dance oscuro. Groove pesado. Drops bien marcados.",
-      "lead": "DJ de General Roca, con base en el Alto Valle.",
-      "btn1": "Escuchar",
-      "btn2": "Contratar",
-      "photo": {
-        "src": "assets/hero.jpg",
-        "alt": "Retrato de Franco Sánchez",
-        "pos": 0
-      }
-    },
+    "meta": { "title": "Franco Sánchez | DJ Indie Dance | Press Kit" },
+    "hero": { "name1": "Franco", "name2": "Sánchez", "tag": "Indie Dance oscuro. Groove pesado. Drops bien marcados.", "lead": "DJ de General Roca, con base en el Alto Valle.", "btn1": "Escuchar", "btn2": "Booking", "photo": { "src": "assets/hero.jpg", "alt": "Retrato de Franco Sánchez", "pos": 0 } },
     "bio": {
-      "kicker": "Bio",
-      "title": "Bio",
+      "kicker": "Bio", "title": "Bio",
       "paragraphs": [
         "Franco Sánchez es un DJ de General Roca, con base en el Alto Valle, con un sonido centrado en el Indie Dance oscuro, groove pesado y drops bien marcados.",
         "También incursiona en el Progressive House y el Melodic Techno, aunque su identidad se apoya principalmente en ritmos oscuros, sonidos profundos y una fuerte presencia del groove.",
         "Ha sumado experiencias en clubes del Alto Valle y presentaciones como invitado, además de experiencias en Buenos Aires Capital. Ha trabajado junto a productoras como Black Beat, Natural Swing, B2B Sessions y One More, y ha compartido cabina con artistas como Martin Angrissano, Caitto, Gueva, Mayro y Nicolás Van Orton.",
         "Su propuesta busca un balance entre groove, energía y una estética underground, consolidando una identidad propia dentro de la escena regional."
       ],
-      "photo": {
-        "src": "assets/bio.jpg",
-        "alt": "Franco Sánchez mezclando en un club",
-        "pos": 40
-      },
-      "facts": [
-        {
-          "k": "Sonido",
-          "v": "Indie Dance oscuro"
-        },
-        {
-          "k": "También toca",
-          "v": "Progressive House y Melodic Techno"
-        },
-        {
-          "k": "Base",
-          "v": "General Roca, Alto Valle"
-        },
-        {
-          "k": "Presentaciones",
-          "v": "Clubes del Alto Valle y Buenos Aires Capital"
-        }
-      ],
-      "productorasTitle": "Productoras con las que trabajó",
-      "productoras": [
-        "Black Beat",
-        "Natural Swing",
-        "B2B Sessions",
-        "One More"
-      ],
-      "lineupTitle": "Compartió cabina con",
-      "lineup": [
-        "Martin Angrissano",
-        "Caitto",
-        "Gueva",
-        "Mayro",
-        "Nicolás Van Orton"
-      ]
+      "photo": { "src": "assets/bio.jpg", "alt": "Franco Sánchez mezclando en un club", "pos": 40 },
+      "facts": [{ "k": "Sonido", "v": "Indie Dance oscuro" }, { "k": "También toca", "v": "Progressive House y Melodic Techno" }, { "k": "Base", "v": "General Roca, Alto Valle" }, { "k": "Presentaciones", "v": "Clubes del Alto Valle y Buenos Aires Capital" }],
+      "productorasTitle": "Productoras", "productoras": ["Black Beat", "Natural Swing", "B2B Sessions", "One More"],
+      "lineupTitle": "Cabinas", "lineup": ["Martin Angrissano", "Caitto", "Gueva", "Mayro", "Nicolás Van Orton"],
+      "plazas": ["Alto Valle", "General Roca", "Buenos Aires"]
     },
-    "soundcloud": {
-      "kicker": "Audio",
-      "title": "SoundCloud",
-      "sub": "Sets y producciones de Franco, directo desde su perfil.",
-      "url": "https://soundcloud.com/franco-sanchez-24",
-      "cardTitle": "Franco Sánchez en SoundCloud",
-      "cardText": "Escuchá todos sus sets y temas.",
-      "btn": "Abrir perfil"
-    },
-    "videos": {
-      "kicker": "Live",
-      "title": "Videos",
-      "sub": "Franco en cabina. Tocá el video para reproducirlo.",
-      "items": [
-        {
-          "type": "youtube",
-          "id": "_tayvW2OtJo",
-          "short": true
-        },
-        {
-          "type": "youtube",
-          "id": "ulpDMl9_QSM",
-          "short": true
-        }
-      ]
-    },
-    "canales": {
-      "kicker": "Canales",
-      "title": "Producciones en otros canales",
-      "sub": "Sus sets y producciones, subidos por las productoras con las que trabajó.",
-      "cardText": "Sets y producciones de Franco en su canal.",
-      "items": [
-        {
-          "nombre": "Natural Swing",
-          "link": ""
-        },
-        {
-          "nombre": "Black Beat",
-          "link": ""
-        },
-        {
-          "nombre": "B2B Sessions",
-          "link": ""
-        },
-        {
-          "nombre": "One More",
-          "link": ""
-        }
-      ]
-    },
+    "soundcloud": { "kicker": "Audio", "title": "Audio", "sub": "Sets y producciones de Franco.", "url": "https://soundcloud.com/franco-sanchez-24", "cardTitle": "Franco Sánchez en SoundCloud", "cardText": "Todos sus sets y temas.", "btn": "Abrir perfil", "items": [] },
+    "videos": { "kicker": "Live", "title": "Live", "sub": "Franco en cabina.", "items": [{ "type": "youtube", "id": "_tayvW2OtJo", "short": true }, { "type": "youtube", "id": "ulpDMl9_QSM", "short": true }] },
+    "canales": { "kicker": "Canales", "title": "Canales", "sub": "Sets y producciones subidos por las productoras.", "cardText": "Sets y producciones de Franco en su canal.", "items": [{ "nombre": "Natural Swing", "link": "" }, { "nombre": "Black Beat", "link": "" }, { "nombre": "B2B Sessions", "link": "" }, { "nombre": "One More", "link": "" }] },
     "fotos": {
-      "kicker": "Press",
-      "title": "Fotos",
-      "sub": "En cabina. Tocá una foto para verla en grande.",
+      "kicker": "Press", "title": "Press", "sub": "Bio, fotos en alta y datos para prensa.",
+      "bioCorta": "Franco Sánchez es DJ de General Roca, Alto Valle. Su sonido va del Indie Dance oscuro al Progressive House y el Melodic Techno, con groove pesado y drops marcados. Tocó en clubes del Alto Valle y Buenos Aires, y compartió cabina con Martin Angrissano, Caitto y Gueva.",
       "items": [
-        {
-          "src": "assets/g-pantallas.jpg",
-          "alt": "Franco Sánchez en cabina con su nombre en las pantallas",
-          "pos": 50
-        },
-        {
-          "src": "assets/g-verde.jpg",
-          "alt": "Franco Sánchez mezclando con luz verde",
-          "pos": 50
-        },
-        {
-          "src": "assets/g-azul.jpg",
-          "alt": "Franco Sánchez en cabina con luces azules",
-          "pos": 50
-        },
-        {
-          "src": "assets/g-exterior.jpg",
-          "alt": "Franco Sánchez mezclando al aire libre de noche",
-          "pos": 42
-        }
+        { "src": "assets/g-pantallas.jpg", "alt": "Franco Sánchez en cabina con su nombre en las pantallas", "pos": 50 },
+        { "src": "assets/g-verde.jpg", "alt": "Franco Sánchez mezclando con luz verde", "pos": 0 },
+        { "src": "assets/g-azul.jpg", "alt": "Franco Sánchez en cabina con luces azules", "pos": 50 },
+        { "src": "assets/g-exterior.jpg", "alt": "Franco Sánchez mezclando al aire libre de noche", "pos": 42 }
       ]
     },
-    "contacto": {
-      "kicker": "Booking",
-      "title": "Contacto",
-      "sub": "Fechas, colaboraciones y prensa.",
-      "email": "fsanchezbooking@gmail.com",
-      "btnMail": "Escribir por mail",
-      "instagram": "https://www.instagram.com/frsanchez_/",
-      "instagramLabel": "Instagram @frsanchez_",
-      "btnSc": "SoundCloud"
-    },
+    "contacto": { "kicker": "Booking", "title": "Booking", "sub": "Fechas, colaboraciones y prensa.", "email": "fsanchezbooking@gmail.com", "whatsapp": "", "btnMail": "Escribir por mail", "instagram": "https://www.instagram.com/frsanchez_/", "instagramLabel": "Instagram @frsanchez_", "btnSc": "SoundCloud" },
     "footer": "© 2026 Franco Sánchez"
   };
 
-  const IDS = ['bio', 'soundcloud', 'videos', 'canales', 'fotos', 'contacto'];
+  const IDS = ['soundcloud', 'bio', 'videos', 'fotos', 'contacto'];
+  const STRIP = 'GENERAL ROCA, AR · INDIE DANCE / PROG HOUSE / MELODIC TECHNO';
 
-  /** Link de YouTube (normal, Shorts, youtu.be) o reel de Instagram -> {type, id} */
   function parseVideo(u) {
     u = (u || '').trim();
     let m = u.match(/(?:youtube\.com\/(?:shorts|embed|live)\/|youtu\.be\/|[?&]v=)([\w-]{11})/);
@@ -175,16 +56,16 @@
   }
 
   const Site = {
-    base: B, DEFAULT: DEFAULT_CONTENT, data: null, pending: {}, edit: false, after: null, get, set, parseVideo,
+    base: B, DEFAULT: DEFAULT_CONTENT, data: null, pending: {}, edit: false, after: null, onui: null, get, set, parseVideo, esc,
 
-    /** Ruta de imagen: siempre relativa a la raíz en el JSON, acá se le antepone BASE_PATH */
     src(p) { return this.pending[p] || (/^(https?:|data:)/.test(p) ? p : B + p); },
+    wa() { return String(this.data.contacto.whatsapp || '').replace(/\D/g, ''); },
 
     async load() {
       try {
         const r = await fetch(B + 'data/content.json?v=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        this.data = await r.json();
+        this.data = mrg(DEFAULT_CONTENT, await r.json());
       } catch (e) {
         console.error('No se pudo leer data/content.json, uso el contenido por defecto:', e);
         this.data = structuredClone(DEFAULT_CONTENT);
@@ -192,147 +73,78 @@
     },
 
     mount() { this.render(); this.ui(); if (this.after) this.after(); },
+    ui() { if (this.onui) this.onui(); },
 
     render() {
-      const S = this, d = this.data, N = (v) => esc(JSON.stringify(v));
+      const S = this, ed = this.edit, d = (this.data = mrg(DEFAULT_CONTENT, this.data)), N = (v) => esc(JSON.stringify(v));
       const T = (p, tag = 'span', c = '') => `<${tag}${c ? ` class="${c}"` : ''} data-path="${p}">${esc(get(d, p))}</${tag}>`;
-      const ph = (p, c) => { const o = get(d, p); return `<div class="${c}" data-photo="${p}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%"></div>`; };
-      const head = (k) => `<p class="kicker">${T(k + '.kicker')}</p>${T(k + '.title', 'h2')}` + (d[k].sub !== undefined ? T(k + '.sub', 'p', 'section__sub') : '');
-      const sec = (k, body, c = '') => `<section id="${k}" class="section ${c}"><div class="container">${head(k)}${body}</div></section>`;
+      const ph = (p, c, eager) => { const o = get(d, p); return `<div class="${c}" data-photo="${p}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%"${eager ? '' : ' loading="lazy"'}></div>`; };
+      const head = (k) => `<header class="sh">${T(k + '.title', 'h2')}${ed ? T(k + '.kicker', 'p', 'kicker') : ''}</header>` + (d[k].sub !== undefined ? T(k + '.sub', 'p', 'section__sub') : '');
+      const sec = (k, body, c = '') => `<section id="${k}" class="section ${c}"><div class="wrap">${head(k)}${body}</div></section>`;
       const list = (p, cls, tag, make, add) => `<${tag} class="${cls}" data-list="${p}"${add ? ` data-new="${N(add)}"` : ''}>${get(d, p).map(make).join('')}</${tag}>`;
+      const tr = d.soundcloud.items, c = d.contacto, wa = S.wa(), f0 = tr[0];
+      const links = IDS.map((k) => `<a href="#${k}">${esc(d[k].kicker)}</a>`).join('');
+      const waA = (cls) => (wa ? `<a class="${cls}" data-wa href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : '');
+
+      const hero = `<header class="hero" id="top">${ph('hero.photo', 'hero__photo', 1)}
+        <div class="hero__in"><p class="strip">${STRIP}</p>
+        <div class="hero__mid">${T('hero.tag', 'p', 'hero__tag')}${T('hero.lead', 'p', 'hero__lead')}</div>
+        <h1 class="hero__name">${T('hero.name1')} ${T('hero.name2')}</h1>
+        <div class="hero__bar"><div class="qp"><button class="qp__p" type="button" data-play="${f0 ? 0 : 'cur'}" aria-label="Reproducir"></button>${T('hero.btn1', 'span', 'qp__l')}<span class="qp__t" data-hero-t>${esc(f0 ? f0.title : d.soundcloud.cardTitle)}</span><span class="qp__time" data-time>0:00</span><i class="qp__bar"><b></b></i></div>
+        <a class="lnk lnk--cta" href="#contacto">${T('hero.btn2')}</a>${ed ? '' : waA('lnk')}</div></div></header>`;
+
+      const nav = `<nav class="nav" aria-label="Secciones"><a class="nav__mark" href="#top">${esc(d.hero.name1)} ${esc(d.hero.name2)}</a>
+        <div class="nav__l">${links}<i class="nav__i"></i></div>
+        <div class="nav__r">${ed ? '' : '<button class="nav__st" type="button" data-play="cur"><span class="eq"></span><span data-now>Play</span></button>'}<a class="nav__cta" href="#contacto">${esc(d.contacto.kicker)}</a></div></nav>`;
+
+      const trk = (t, i) => `<li class="trk" data-item data-href="soundcloud.items.${i}.url" data-i="${i}"><span class="trk__n">${String.fromCharCode(65 + (i >> 2))}${(i % 4) + 1}</span>
+        <span class="trk__t" data-path="soundcloud.items.${i}.title">${esc(t.title)}</span><span class="trk__m" data-path="soundcloud.items.${i}.meta">${esc(t.meta)}</span>
+        <button class="trk__p" type="button" data-play="${i}" aria-label="Reproducir ${esc(t.title)}"></button><a class="trk__sc" href="${esc(safe(t.url))}" target="_blank" rel="noopener">SC ↗</a><i class="trk__bar"><b></b></i></li>`;
+      const canal = (x, i) => {
+        const o = !!x.link, t = o ? 'a' : 'div';
+        return `<li data-item data-href="canales.items.${i}.link"><${t} class="ch${o ? '' : ' is-off'}"${o ? ` href="${esc(safe(x.link))}" target="_blank" rel="noopener"` : ''}><span data-path="canales.items.${i}.nombre">${esc(x.nombre)}</span><em>${o ? '→' : 'PRONTO'}</em></${t}></li>`;
+      };
+      const audio = sec('soundcloud', `
+        ${tr.length && !ed ? `<div class="deck"><button type="button" data-step="-1" aria-label="Anterior">‹</button><button type="button" data-step="1" aria-label="Siguiente">›</button><div class="seek" data-seek role="slider" aria-label="Progreso" tabindex="0"><b></b></div><span data-time>0:00</span></div>` : ''}
+        ${list('soundcloud.items', 'tracks', 'ol', trk, { title: 'Nuevo tema', url: '', meta: '' })}
+        <a class="prof" href="${esc(safe(d.soundcloud.url))}" data-href="soundcloud.url" target="_blank" rel="noopener">${T('soundcloud.cardTitle', 'span', 'prof__t')}${T('soundcloud.cardText', 'span', 'prof__x')}${T('soundcloud.btn', 'span', 'prof__b')}</a>
+        <div class="chan">${T('canales.title', 'h3', 'subhead')}${T('canales.sub', 'p', 'chan__sub')}${list('canales.items', 'rows rows--ch', 'ul', canal, { nombre: 'Nuevo canal', link: '' })}</div>`);
+
+      const cred = (t, p, n, fixed) => `<div class="cred">${t ? T(t, 'h3', 'cred__h') : `<h3 class="cred__h">${fixed}</h3>`}${list(p, 'rows', 'ul', (x, i) => `<li data-item><span data-path="${p}.${i}">${esc(x)}</span></li>`, n)}</div>`;
+      const bio = sec('bio', `<div class="bio">
+        ${list('bio.paragraphs', 'bio__text', 'div', (p, i) => `<div data-item><p${i ? '' : ' class="lead"'} data-path="bio.paragraphs.${i}">${esc(p)}</p></div>`, 'Nuevo párrafo')}
+        <aside class="ficha">${ph('bio.photo', 'ficha__photo')}${list('bio.facts', 'facts', 'dl', (f, i) => `<div data-item><dt data-path="bio.facts.${i}.k">${esc(f.k)}</dt><dd data-path="bio.facts.${i}.v">${esc(f.v)}</dd></div>`, { k: 'Dato', v: 'Valor' })}</aside></div>
+        <div class="credits">${cred('bio.productorasTitle', 'bio.productoras', 'Nueva productora')}${cred('bio.lineupTitle', 'bio.lineup', 'Nuevo artista')}${cred(null, 'bio.plazas', 'Nueva plaza', 'Plazas')}</div>`);
 
       const vid = (v, i) => {
-        const yt = v.type === 'youtube';
-        const url = yt ? `https://www.youtube.com/watch?v=${v.id}` : `https://www.instagram.com/reel/${v.id}/`;
+        const yt = v.type === 'youtube', url = yt ? `https://www.youtube.com/watch?v=${v.id}` : `https://www.instagram.com/reel/${v.id}/`, wide = yt && !v.short;
         const inner = yt
-          ? `<button class="video__cover" type="button" data-id="${v.id}" data-url="${url}" aria-label="Reproducir video"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"></button>`
-          : `<iframe src="https://www.instagram.com/reel/${v.id}/embed" loading="lazy" title="Reel de Instagram" allowfullscreen></iframe>`;
-        const wide = yt && !v.short;
-        return `<div data-item${wide ? ' class="is-wide"' : ''}><div class="video__frame${wide ? ' video__frame--wide' : ''}">${inner}</div><a class="video__link" href="${url}" target="_blank" rel="noopener">${yt ? 'Ver en YouTube' : 'Ver en Instagram'}</a></div>`;
+          ? `<img src="https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg" data-f="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<200)this.src=this.dataset.f" onerror="this.onerror=null;this.src=this.dataset.f">`
+          : `<span class="ig"><b>REEL</b><span>INSTAGRAM</span><u>${esc(v.id)}</u></span>`;
+        return `<div data-item class="vid vid--${wide ? 'w' : 't'}"><button class="video__cover${yt ? '' : ' is-ig'}" type="button" data-vid="${i}" aria-label="Abrir video">${inner}</button><a class="video__link" href="${url}" target="_blank" rel="noopener">${yt ? 'YT' : 'IG'} ↗</a></div>`;
       };
-
-      const canal = (c, i) => {
-        const inner = `<strong data-path="canales.items.${i}.nombre">${esc(c.nombre)}</strong><span>${esc(d.canales.cardText)}</span><em>${c.link ? 'Escuchar' : 'Link próximamente'}</em>`;
-        const at = `class="card" data-item data-href="canales.items.${i}.link"`;
-        return c.link ? `<a ${at} href="${esc(safe(c.link))}" target="_blank" rel="noopener">${inner}</a>` : `<div ${at}>${inner}</div>`;
-      };
-
-      const hero = `<header class="hero"><div class="container hero__grid"><div class="hero__text">
-        <h1 class="hero__name">${T('hero.name1')}${T('hero.name2')}</h1>${T('hero.tag', 'p', 'hero__tag')}${T('hero.lead', 'p', 'hero__lead')}
-        <div class="btn-row"><a class="btn btn--primary" href="#soundcloud">${T('hero.btn1')}</a><a class="btn" href="#contacto">${T('hero.btn2')}</a></div>
-        </div>${ph('hero.photo', 'hero__photo')}</div></header>`;
-
-      const nav = `<nav class="nav" aria-label="Secciones"><div class="container">${IDS.map((k) => `<a href="#${k}">${esc(d[k].kicker)}</a>`).join('')}</div></nav>`;
-
-      const bio = sec('bio', `
-        <div class="bio">
-          ${list('bio.paragraphs', 'bio__text', 'div', (p, i) => `<div data-item><p data-path="bio.paragraphs.${i}">${esc(p)}</p></div>`, 'Nuevo párrafo')}
-          ${ph('bio.photo', 'bio__photo')}
-        </div>
-        ${list('bio.facts', 'facts', 'dl', (f, i) => `<div data-item><dt data-path="bio.facts.${i}.k">${esc(f.k)}</dt><dd data-path="bio.facts.${i}.v">${esc(f.v)}</dd></div>`, { k: 'Dato', v: 'Valor' })}
-        ${T('bio.productorasTitle', 'h3', 'subhead')}
-        ${list('bio.productoras', 'chips', 'ul', (x, i) => `<li data-item><span data-path="bio.productoras.${i}">${esc(x)}</span></li>`, 'Nueva productora')}
-        ${T('bio.lineupTitle', 'h3', 'subhead')}
-        ${list('bio.lineup', 'lineup', 'ul', (x, i) => `<li data-item><span data-path="bio.lineup.${i}">${esc(x)}</span></li>`, 'Nuevo artista')}`);
-
-      const sc = sec('soundcloud', `<a class="sc-card" href="${esc(safe(d.soundcloud.url))}" data-href="soundcloud.url" target="_blank" rel="noopener">
-        <span class="sc-card__play" aria-hidden="true"></span>
-        <span class="sc-card__text">${T('soundcloud.cardTitle', 'strong')}${T('soundcloud.cardText')}</span>
-        <span class="btn btn--primary">${T('soundcloud.btn')}</span></a>`);
-
       const videos = sec('videos', `<div class="videos" data-list="videos.items" data-add="video">${d.videos.items.map(vid).join('')}</div>`);
-      const canales = sec('canales', list('canales.items', 'cards', 'div', canal, { nombre: 'Nuevo canal', link: '' }));
 
-      const fotos = sec('fotos', `<div class="carousel">
-        <div class="carousel__track" id="c-track" tabindex="0" aria-label="Galería de fotos" data-list="fotos.items" data-add="photo">
-          ${d.fotos.items.map((o, i) => `<figure class="carousel__slide" data-item data-photo="fotos.items.${i}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%" loading="lazy"></figure>`).join('')}
-        </div>
-        <button class="carousel__btn carousel__btn--prev" type="button" aria-label="Foto anterior">&#8249;</button>
-        <button class="carousel__btn carousel__btn--next" type="button" aria-label="Foto siguiente">&#8250;</button>
-        <div class="carousel__dots"></div></div>`);
+      const spec = [...d.bio.facts.slice(0, 3).map((f) => [f.k, f.v]), ['Email', c.email], ['Instagram', c.instagramLabel], ['SoundCloud', String(d.soundcloud.url).replace(/^https?:\/\/(www\.)?/, '')]];
+      const press = sec('fotos', `<div class="press">
+        <div class="press__bio">${T('fotos.bioCorta', 'p', 'press__short')}<div class="act"><button class="b" type="button" data-copy="short">Copiar bio corta</button><button class="b" type="button" data-copy="full">Copiar bio completa</button></div></div>
+        <dl class="spec">${spec.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+        <div class="mosaic" id="mosaic" data-list="fotos.items" data-add="photo">${d.fotos.items.map((o, i) => `<figure class="m p${i % 3}" data-item data-photo="fotos.items.${i}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%" loading="lazy"><a class="dl" href="${esc(S.src(o.src))}" download="franco-sanchez-${i + 1}.jpg">↓ JPG</a></figure>`).join('')}</div>
+        <button class="b b--zip" type="button" data-zip>Bajar todo (.zip)</button>`);
 
-      const c = d.contacto;
-      const contacto = sec('contacto', `<a class="contact__mail" href="mailto:${esc(c.email)}">${T('contacto.email')}</a>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="mailto:${esc(c.email)}">${T('contacto.btnMail')}</a>
-          <button class="btn copy" type="button">Copiar email</button>
-          <a class="btn" href="${esc(safe(c.instagram))}" data-href="contacto.instagram" target="_blank" rel="noopener">${T('contacto.instagramLabel')}</a>
-          <a class="btn" href="${esc(safe(d.soundcloud.url))}" data-href="soundcloud.url" target="_blank" rel="noopener">${T('contacto.btnSc')}</a>
-        </div>`, 'section--last');
+      const soc = `<div class="soc">${ed ? `<a href="mailto:${esc(c.email)}">${T('contacto.btnMail')}</a>` : ''}<a href="${esc(safe(c.instagram))}" data-href="contacto.instagram" target="_blank" rel="noopener">${T('contacto.instagramLabel')}</a><a href="${esc(safe(d.soundcloud.url))}" data-href="soundcloud.url" target="_blank" rel="noopener">${T('contacto.btnSc')}</a></div>`;
+      const form = ed
+        ? `<div class="adm-info"><p>Email ${T('contacto.email')}</p><p>WhatsApp ${T('contacto.whatsapp')}</p></div>`
+        : `<div class="book"><div class="book__f"><div class="seg" role="group" aria-label="Tipo de fecha">${['Club', 'Festival', 'Privado'].map((t, i) => `<button type="button" data-bt="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+          <label class="fld"><span>Fecha</span><input id="bk-d" type="date"></label><label class="fld"><span>Lugar</span><input id="bk-p" type="text" autocomplete="off"></label></div>
+          <div class="book__o"><label class="fld"><span>Mensaje</span><textarea id="bk-m" rows="7"></textarea></label>
+          <div class="act">${waA('b b--go')}<a class="b b--go" data-mail href="mailto:${esc(c.email)}">${esc(c.btnMail)}</a><button class="b" type="button" data-copy="email">Copiar email</button></div></div></div>`;
+      const contacto = sec('contacto', form + soc, 'section--last');
 
-      document.getElementById('app').innerHTML = hero + nav + `<main>${bio}${sc}${videos}${canales}${fotos}${contacto}</main>` +
-        `<footer class="footer"><div class="container">${T('footer')}</div></footer>`;
-    },
+      const dock = ed ? '' : `<div class="dock"><button class="dock__p" type="button" data-play="cur"><span class="eq"></span><span data-now>Play</span></button><a class="dock__b" href="#contacto">${esc(c.kicker)}</a><button class="dock__i" type="button" data-sheet aria-expanded="false">Índice</button></div>
+        <div class="sheet" id="sheet" hidden><button class="sheet__x" type="button" data-sheet aria-label="Cerrar"></button><nav class="sheet__in" aria-label="Índice">${links}</nav></div>`;
 
-    /** Carrusel, sección activa, y handlers globales (una sola vez) */
-    ui() {
-      const app = document.getElementById('app'), S = this;
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      const tr = app.querySelector('#c-track');
-      if (tr) {
-        const slides = [...tr.children], dots = app.querySelector('.carousel__dots');
-        const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
-        const go = (i) => tr.scrollTo({ left: ((i + slides.length) % slides.length) * tr.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
-        slides.forEach((_, i) => {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'carousel__dot'; b.setAttribute('aria-label', 'Ir a la foto ' + (i + 1));
-          b.onclick = () => go(i); dots.append(b);
-        });
-        const upd = () => [...dots.children].forEach((b, i) => b.classList.toggle('is-active', i === cur()));
-        tr.addEventListener('scroll', upd, { passive: true }); upd();
-        app.querySelector('.carousel__btn--prev').onclick = () => go(cur() - 1);
-        app.querySelector('.carousel__btn--next').onclick = () => go(cur() + 1);
-      }
-
-      if (this.io) this.io.disconnect();
-      const links = [...app.querySelectorAll('.nav a')];
-      this.io = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) links.forEach((a) => a.classList.toggle('is-on', a.hash === '#' + e.target.id));
-      }), { rootMargin: '-40% 0px -55% 0px' });
-      app.querySelectorAll('.section').forEach((s) => this.io.observe(s));
-
-      if (this._once) return;
-      this._once = true;
-
-      // Lightbox
-      const lb = document.createElement('div');
-      lb.className = 'lb'; lb.hidden = true;
-      lb.innerHTML = '<button class="lb__x" aria-label="Cerrar">&times;</button><button class="lb__p" aria-label="Anterior">&#8249;</button><img alt=""><button class="lb__n" aria-label="Siguiente">&#8250;</button>';
-      document.body.append(lb);
-      let n = 0;
-      const imgs = () => [...document.querySelectorAll('.carousel__slide img')];
-      const show = (i) => { const a = imgs(); n = (i + a.length) % a.length; const im = lb.querySelector('img'); im.src = a[n].src; im.alt = a[n].alt; };
-      document.addEventListener('keydown', (e) => {
-        if (lb.hidden) return;
-        if (e.key === 'Escape') lb.hidden = true;
-        if (e.key === 'ArrowLeft') show(n - 1);
-        if (e.key === 'ArrowRight') show(n + 1);
-      });
-
-      document.addEventListener('click', (e) => {
-        const t = e.target;
-        const im = t.closest('.carousel__slide img');
-        if (im && !S.edit) { show(imgs().indexOf(im)); lb.hidden = false; lb.querySelector('.lb__x').focus(); }
-        else if (t === lb || t.closest('.lb__x')) lb.hidden = true;
-        else if (t.closest('.lb__p')) show(n - 1);
-        else if (t.closest('.lb__n')) show(n + 1);
-
-        const cp = t.closest('.copy');
-        if (cp && navigator.clipboard) {
-          navigator.clipboard.writeText(S.data.contacto.email).then(() => {
-            cp.textContent = 'Copiado'; cp.classList.add('is-done');
-            setTimeout(() => { cp.textContent = 'Copiar email'; cp.classList.remove('is-done'); }, 1600);
-          });
-        }
-
-        const cv = t.closest('.video__cover');
-        if (cv) {
-          // YouTube no embebe desde file://, ahí se abre en otra pestaña
-          if (location.protocol === 'file:') return window.open(cv.dataset.url, '_blank', 'noopener');
-          cv.parentElement.innerHTML = `<iframe src="https://www.youtube.com/embed/${cv.dataset.id}?autoplay=1&rel=0&playsinline=1" title="Video de Franco Sánchez" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-        }
-      });
+      document.getElementById('app').innerHTML = hero + nav + `<main>${audio}${bio}${videos}${press}${contacto}</main><footer class="footer wrap">${T('footer')}</footer>` + dock;
     }
   };
 

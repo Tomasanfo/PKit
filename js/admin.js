@@ -77,7 +77,7 @@ const GITHUB_BRANCH = 'main';
     return new Promise((ok, no) => {
       const im = new Image();
       im.onload = () => {
-        const k = Math.min(1, 1600 / im.width), c = document.createElement('canvas');
+        const k = Math.min(1, 2400 / im.width), c = document.createElement('canvas');
         c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         ok(c.toDataURL('image/jpeg', 0.85));

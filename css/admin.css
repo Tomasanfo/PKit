@@ -55,3 +55,20 @@ body.is-admin { padding-bottom: 96px; }
   .bar__st { flex: 1 1 auto; }
   .bar { justify-content: flex-end; }
 }
+
+/* Solo reglas nuevas/ajustadas (el resto del archivo actual se mantiene). */
+body.is-admin{padding-bottom:96px}
+body.is-admin .nav{position:sticky}
+body.is-admin .hero__in{pointer-events:auto}
+#app [data-path]:empty::before{content:"vacío";color:var(--mut)}
+.adm-ctl button,.adm-add,.adm-photo button{border-radius:0}
+.trk>.adm-ctl,.vid>.adm-ctl,.m>.adm-ctl,.rows li>.adm-ctl,.bio__text>div>.adm-ctl,.ch>.adm-ctl{top:4px;right:4px}
+.mosaic+.adm-add,.videos+.adm-add{margin-top:18px}
+.adm-photo{border-radius:0}
+.adm-info p{margin:0 0 8px}
+.bar button,.bar a{border-radius:0;font:500 12px/1.2 var(--m);letter-spacing:.08em;text-transform:uppercase}
+.bar button.is-main{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.gate__box h1{font:900 48px/.9 var(--d);text-transform:uppercase}
+.gate__box input{border-radius:0}
+.btn{padding:12px 22px;border:1px solid var(--ac);border-radius:0;background:none;color:var(--fg);font:500 12px var(--m);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn--primary{background:var(--ac);color:var(--bg)}

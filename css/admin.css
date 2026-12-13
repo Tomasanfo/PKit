@@ -1,0 +1,57 @@
+/* Solo UI de edición (barra flotante, acceso, controles). El diseño viene de styles.css */
+
+[hidden] { display: none !important; }
+body.is-admin { padding-bottom: 96px; }
+
+/* Texto editable */
+#app [contenteditable="true"] { cursor: text; outline: 1px dashed transparent; outline-offset: 3px; transition: outline-color .15s; }
+#app [contenteditable="true"]:hover { outline-color: rgba(255, 45, 70, .6); }
+#app [contenteditable="true"]:focus { outline: 2px solid var(--red); }
+
+[data-item], [data-href], [data-photo] { position: relative; }
+
+/* Subir / bajar / eliminar / link */
+.adm-ctl { position: absolute; top: -12px; right: -4px; z-index: 6; display: flex; gap: 2px; }
+.adm-ctl button, .adm-add, .adm-photo button {
+  padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; background: #0e0e13; color: var(--fg);
+  font: 500 13px/1.3 var(--font-body); cursor: pointer;
+}
+.adm-ctl button:hover, .adm-add:hover, .adm-photo button:hover { border-color: var(--red); color: var(--red); }
+.card > .adm-ctl, .carousel__slide > .adm-ctl, .sc-card > .adm-ctl { top: 8px; right: 8px; }
+.btn > .adm-ctl { top: -14px; right: 6px; }
+
+.adm-add { display: block; margin: 16px 0 0; border-style: dashed; padding: 9px 16px; }
+.carousel + .adm-add { margin-top: 18px; }
+
+/* Cambiar foto + encuadre */
+.adm-photo { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; background: rgba(9, 9, 12, .88); font-size: 13px; }
+.adm-photo label { display: flex; align-items: center; gap: 8px; color: var(--mut); }
+.adm-photo input { width: 110px; accent-color: var(--red); }
+
+/* Acceso con token */
+.gate { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 22px; background: var(--bg); }
+.gate__box { width: min(420px, 100%); display: grid; gap: 14px; }
+.gate__box h1 { margin: 0; font: 800 28px/1.1 var(--font-title); }
+.gate__box p { margin: 0; color: var(--mut); font-size: 15px; }
+.gate__box input { padding: 13px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); font: 16px var(--font-body); }
+.gate__err { color: var(--red) !important; min-height: 1.4em; }
+
+/* Barra fija inferior */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: #0e0e13; border-top: 1px solid var(--line); font-size: 14px;
+}
+.bar__st { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; color: var(--mut); }
+.bar__st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3a3a44; }
+.bar.dirty .bar__st { color: var(--fg); }
+.bar.dirty .bar__st::before { background: var(--red); }
+.bar__st.err { color: var(--red); }
+.bar button, .bar a { padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 700 14px/1.2 var(--font-body); text-decoration: none; cursor: pointer; }
+.bar button.is-main { background: var(--red); border-color: var(--red); color: #fff; }
+.bar button:disabled { opacity: .4; cursor: default; }
+.bar button:not(:disabled):hover, .bar a:hover { border-color: #fff; }
+
+@media (min-width: 720px) {
+  .bar__st { flex: 1 1 auto; }
+  .bar { justify-content: flex-end; }
+}
